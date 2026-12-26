@@ -1,0 +1,1850 @@
+[
+{
+"code": "AALR",
+"name": "General Company For Land Reclamation,Development & Reconstru",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ABUK",
+"name": "Abou Kir Fertilizers",
+"name_ar": "أبو قير للأسمدة والصناعات الكيماوية",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "ACAMD",
+"name": "Arab Co. for Asset Management And Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ACAP",
+"name": "A Capital Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ACGC",
+"name": "Arab Cotton Ginning",
+"name_ar": "العربية لحليج الأقطان",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "ACRO",
+"name": "Acrow Misr",
+"name_ar": "أكرو مصر للشدات والسقالات المعدنية",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "ACTF",
+"name": "Act Financial",
+"name_ar": "أكت فاينانشال للاستشارات",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ADCI",
+"name": "Arab Pharmaceuticals",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "ADIB",
+"name": "Abu Dhabi Islamic Bank- Egypt",
+"name_ar": "مصرف أبوظبي الإسلامي - مصر",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "ADPC",
+"name": "The Arab Dairy Products Co. Arab Dairy - Panda",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ADRI",
+"name": "Arab Development & Real Estate Investment",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "AFDI",
+"name": "El Ahli Investment and Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "AFMC",
+"name": "Alexandria Flour Mills",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "AIDC",
+"name": "Arabia for Investment and Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "AIFI",
+"name": "Atlas for Land Reclamation and Agricultural Processing SAE",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "AIND",
+"name": "Arabia Investments Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "AIVCB",
+"name": "Al Arafa Investment And Consulting in EGP",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "AJWA",
+"name": "AJWA for Food Industries company Egypt",
+"name_ar": "أجواء للصناعات الغذائية - مصر",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ALCN",
+"name": "Alexandria Containers and goods",
+"name_ar": "الإسكندرية لتداول الحاويات والبضائع",
+"sector": "Shipping & Transportation",
+"as_of": "2026-12-24"
+},
+{
+"code": "ALEX",
+"name": "Alexandria Cement",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "ALUM",
+"name": "Arab Aluminum",
+"name_ar": "الألومنيوم العربية",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMER",
+"name": "Amer Group Holding",
+"name_ar": "مجموعة عامر القابضة",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMES",
+"name": "Alexandria New Medical Center",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMIA",
+"name": "Arab Moltaka Investments Co.",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMII",
+"name": "Arabian Metal Industries And Industrial Investments",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMOC",
+"name": "Alexandria Mineral Oils Company",
+"name_ar": "الإسكندرية للزيوت المعدنية - أموك",
+"sector": "Energy & Support Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "AMPI",
+"name": "Al Moasher for Programming and Information Dissemination",
+"name_ar": "",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "APPC",
+"name": "Advanced Pharmaceutical Packaging Co. (APP)",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "APSW",
+"name": "ARAB POLVARA SPINNING & WEAVING CO.",
+"name_ar": "",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "ARAB",
+"name": "Arab Developers Holding",
+"name_ar": "المطورون العرب القابضة",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ARCC",
+"name": "Arabian Cement Company",
+"name_ar": "العربية للأسمنت",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "AREH",
+"name": "Egyptian Real Estate Group",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ASCM",
+"name": "ASEC Company for Mining - ASCOM",
+"name_ar": "أسيك للتعدين - أسكوم",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "ASPI",
+"name": "Aspire Capital Holding For Financial Investments",
+"name_ar": "أسباير كابيتال القابضة",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ATLC",
+"name": "Al Tawfeek Leasing Company-A.T.LEASE",
+"name_ar": "التوفيق للتأجير التمويلي",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ATQA",
+"name": "Misr National Steel - Ataqa",
+"name_ar": "مصر الوطنية للصلب - عتاقة",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "AXPH",
+"name": "Alexandria Pharmaceuticals",
+"name_ar": "الإسكندرية للأدوية والصناعات الكيماوية",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "BIDI",
+"name": "El Badr Investment And Development BID",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "BIGP",
+"name": "Barbary Investment Group ( BIG)",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "BINV",
+"name": "B Investments Holding",
+"name_ar": "بي إنفستمنتس القابضة",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "BIOC",
+"name": "Glaxo Smith Kline",
+"name_ar": "جلاكسو سميثكلاين مصر",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "BONY",
+"name": "Bonyan for Development and Trade",
+"name_ar": "بنيان للتنمية والتجارة",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "BTFH",
+"name": "Beltone Holding",
+"name_ar": "بلتون القابضة",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "CAED",
+"name": "Cairo Educational Services",
+"name_ar": "القاهرة للخدمات التعليمية",
+"sector": "Education & Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "CANA",
+"name": "Suez Canal Bank S.A.E",
+"name_ar": "بنك قناة السويس",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "CCAP",
+"name": "QALA For Financial Investments",
+"name_ar": "القلعة للاستثمارات المالية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "CCRS",
+"name": "Gulf Canadian Real Estate Investment Co.",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "CEFM",
+"name": "Middle Egypt Flour Mills",
+"name_ar": "مطاحن مصر الوسطى",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "CERA",
+"name": "The Arab Ceramic CO.- Ceramica Remas",
+"name_ar": "العربية للخزف - سيراميكا ريماس",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "CFGH",
+"name": "Concrete Fashion Group For Commercial& Industrial Investment",
+"name_ar": "كونكريت فاشون جروب",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "CICH",
+"name": "CI Capital Holding For Financial Investments",
+"name_ar": "سي آي كابيتال القابضة للاستثمارات المالية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "CIEB",
+"name": "Credit Agricole Egypt",
+"name_ar": "بنك كريدي أجريكول مصر",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "CIRA",
+"name": "Cairo for Investment and Real Estate Development SAE",
+"name_ar": "القاهرة للاستثمار والتنمية العقارية (سيرا للتعليم)",
+"sector": "Education & Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "CLHO",
+"name": "Cleopatra Hospital Company",
+"name_ar": "مستشفى كليوباترا",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "CNFN",
+"name": "Contact Financial Holding",
+"name_ar": "كونتكت المالية القابضة",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "COMI",
+"name": "Commercial International Bank-Egypt (CIB)",
+"name_ar": "البنك التجاري الدولي - مصر (CIB)",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "COPR",
+"name": "Copper For Commercial Investment & Real Estate Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "COSG",
+"name": "Cairo Oils & Soap",
+"name_ar": "القاهرة للزيوت والصابون",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "CPCI",
+"name": "Cairo Pharmaceuticals",
+"name_ar": "القاهرة للأدوية والصناعات الكيماوية",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "CPME",
+"name": "Catalyst Partners Middle East",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "CRST",
+"name": "Creast Mark For Contracting And Real Estate Development",
+"name_ar": "كريست مارك للمقاولات والتطوير العقاري",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "CSAG",
+"name": "Canal Shipping Agencies",
+"name_ar": "القناة للتوكيلات الملاحية",
+"sector": "Shipping & Transportation",
+"as_of": "2026-12-24"
+},
+{
+"code": "DAPH",
+"name": "Development & Engineering Consultants",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "DCRC",
+"name": "Delta Construction & Rebuilding",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "DEIN",
+"name": "Delta Insurance",
+"name_ar": "الدلتا للتأمين",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "DGTZ",
+"name": "Digitize for Investment And Technology",
+"name_ar": "ديجيتايز للاستثمار والتقنية",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "DOMT",
+"name": "Arabian Food Industries DOMTY",
+"name_ar": "العربية للصناعات الغذائية - دومتي",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "DSCW",
+"name": "Dice Sport & Casual Wear",
+"name_ar": "دايس للملابس الجاهزة",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "DTPP",
+"name": "Delta For Printing & Packaging",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "EALR",
+"name": "El Arabia for Land Reclamation",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "EASB",
+"name": "Egyptian Arabian(Themar)Comp. For Securities&Bonds Brok. EAC",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "EAST",
+"name": "Eastern Company",
+"name_ar": "الشرقية - إيسترن كومباني",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "EBSC",
+"name": "Osool ESB Securities Brokerage",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ECAP",
+"name": "El Ezz Porcelain (Gemma)",
+"name_ar": "العز للسيراميك والبورسلين - الجوهرة",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "EDBM",
+"name": "The Egyptian Company for Construction Development-Lift Slab",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "EDFM",
+"name": "East Delta Flour Mills",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "EEII",
+"name": "El Arabia Engineering Industries",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "EFIC",
+"name": "Egyptian Financial & Industrial",
+"name_ar": "المالية والصناعية المصرية",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "EFID",
+"name": "Edita Food Industries S.A.E",
+"name_ar": "إيديتا للصناعات الغذائية",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "EFIH",
+"name": "E-finance For Digital and Financial Investments",
+"name_ar": "إي فاينانس للاستثمارات المالية والرقمية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGAL",
+"name": "Egypt Aluminum",
+"name_ar": "مصر للألومنيوم",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGAS",
+"name": "Natural Gas & Mining Project (Egypt Gas)",
+"name_ar": "مصر لتصنيع البترول والغاز (غاز مصر)",
+"sector": "Energy & Support Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGBE",
+"name": "Egyptian Gulf Bank",
+"name_ar": "البنك المصري الخليجي (EGBANK)",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGCH",
+"name": "Egyptian Chemical Industries (Kima)",
+"name_ar": "الصناعات الكيماوية المصرية - كيما",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGREF",
+"name": "Egyptians Real Estate Fund Certificates",
+"name_ar": "وثائق صندوق المصريين للاستثمار العقاري",
+"sector": "Funds & Diversified",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGSA",
+"name": "Egyptian Satellites (NileSat)",
+"name_ar": "المصرية للأقمار الصناعية (نايل سات)",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "EGTS",
+"name": "Egyptian for Tourism Resorts",
+"name_ar": "المصرية للمنتجعات السياحية",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "EHDR",
+"name": "Egyptians Housing Development & Reconstruction",
+"name_ar": "المصريين للإسكان والتنمية والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "EITP",
+"name": "Egyptian International Tourism Projects",
+"name_ar": "",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "ELEC",
+"name": "Electro Cable Egypt",
+"name_ar": "الكابلات الكهربائية المصرية",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "ELKA",
+"name": "El Kahera Housing",
+"name_ar": "القاهرة للإسكان والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ELNA",
+"name": "El Nasr For Manufacturing Agricultural Crops",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ELSH",
+"name": "El Shams Housing & Urbanization",
+"name_ar": "الشمس للإسكان والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ELWA",
+"name": "El Wadi For International and Investment Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "EMFD",
+"name": "Emaar Misr for Development",
+"name_ar": "إعمار مصر للتنمية",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ENGC",
+"name": "Engineering Industries (ICON)",
+"name_ar": "الصناعات الهندسية المعمارية - إيكون",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "EOSB",
+"name": "El Orouba Securities Brokerage",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "EPCO",
+"name": "Egypt for Poultry",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "EPPK",
+"name": "El Ahram Co. For Printing And Packing",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "ESRS",
+"name": "Ezz Steel",
+"name_ar": "حديد عز",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-23"
+},
+{
+"code": "ETEL",
+"name": "Telecom Egypt",
+"name_ar": "المصرية للاتصالات (WE)",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "ETRS",
+"name": "Egyptian Transport & Commercial Services Co. -EGYTRANS NOSCO",
+"name_ar": "المصرية لخدمات النقل - إيجيترانس",
+"sector": "Shipping & Transportation",
+"as_of": "2026-12-24"
+},
+{
+"code": "EXPA",
+"name": "Export Development Bank of Egypt",
+"name_ar": "البنك المصري لتنمية الصادرات",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "FAIT",
+"name": "Faisal Islamic Bank of Egypt - In EGP",
+"name_ar": "بنك فيصل الإسلامي المصري (جنيه)",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "FAITA",
+"name": "Faisal Islamic Bank of Egypt - In US Dollars",
+"name_ar": "بنك فيصل الإسلامي المصري (دولار)",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "FCMD",
+"name": "Future Care for Medical Industries - FCMI",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "FERC",
+"name": "FERCHEM MISR CO. FOR FERTILLIZERS & CHEMICALS",
+"name_ar": "فيركيم مصر للأسمدة والكيماويات",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "FIRE",
+"name": "First Investment Company And Real Estate Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "FNAR",
+"name": "Al Fanar Contracting Construction Trade Import And Export Co",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "FTNS",
+"name": "Fitness Prime",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "FWRY",
+"name": "Fawry For Banking Technology And Electronic Payment",
+"name_ar": "فوري لتكنولوجيا البنوك والمدفوعات الإلكترونية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "GBCO",
+"name": "GB Corp.",
+"name_ar": "جي بي كوربوريشن (غبور)",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "GDWA",
+"name": "Gadwa For Industrial Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "GGCC",
+"name": "Giza General Contracting",
+"name_ar": "الجيزة العامة للمقاولات والاستثمار العقاري",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "GGRN",
+"name": "Gogreen for Agricultural Investment",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "GIHD",
+"name": "Gharbia Islamic Housing Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "GMCI",
+"name": "GMC GROUP FOR INDUSTRIAL COMMERCIAL & FINANCIAL INVESTMENTS",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "GOUR",
+"name": "Gourmet Egypt.Com Foods",
+"name_ar": "جورميه إيجيبت.كوم للأغذية",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "GPIM",
+"name": "GPI For Urban Growth",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "GPPL",
+"name": "Golden Pyramids Plaza",
+"name_ar": "",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "GRCA",
+"name": "Grand Investment Capital",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "GSSC",
+"name": "General Silos & Storage",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "GTEX",
+"name": "GTEX For Commercial And Industrial",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "GTHE",
+"name": "Global Telecom Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "GTWL",
+"name": "Golden Textiles & Clothes Wool",
+"name_ar": "جولدن تكس للأصواف",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "HALN",
+"name": "MNT Tech Holding For Financial Investments",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "HBCO",
+"name": "Heibco for commercial investments & real estate development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "HDBK",
+"name": "Housing & Development Bank",
+"name_ar": "بنك التعمير والإسكان",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "HELI",
+"name": "Heliopolis Housing",
+"name_ar": "مصر الجديدة للإسكان والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "HRHO",
+"name": "EFG Holding",
+"name_ar": "مجموعة إي إف جي القابضة (هيرميس)",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "IBCT",
+"name": "International Business Corporation For Trading and Agencies",
+"name_ar": "",
+"sector": "Shipping & Transportation",
+"as_of": "2026-12-24"
+},
+{
+"code": "ICFC",
+"name": "International Company For Fertilizers & Chemicals",
+"name_ar": "الدولية للأسمدة والكيماويات",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "ICID",
+"name": "International Co For Investment & Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ICLE",
+"name": "International Company For Leasing (IncoLEASE)",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "IDRE",
+"name": "Ismailia Development and Real Estate Co",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "IEEC",
+"name": "Industrial & Engineering Projects",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "IFAP",
+"name": "International Agricultural Products",
+"name_ar": "الدولية للمحاصيل الزراعية",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "INEG",
+"name": "Integrated Engineering Group S.A.E",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "INFI",
+"name": "Ismailia National Food Industries",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "IRAX",
+"name": "EL Ezz Aldekhela Steel - Alexandria",
+"name_ar": "",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "IRON",
+"name": "Egyptian Iron & Steel",
+"name_ar": "",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "ISMA",
+"name": "Ismailia Misr Poultry",
+"name_ar": "الإسماعيلية مصر للدواجن",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ISMQ",
+"name": "Iron And Steel for Mines and Quarries",
+"name_ar": "الحديد والصلب للمناجم والمحاجر",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "ISPH",
+"name": "Ibnsina Pharma",
+"name_ar": "ابن سينا فارما",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "JUFO",
+"name": "Juhayna Food Industries",
+"name_ar": "جهينة للصناعات الغذائية",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "KABO",
+"name": "El Nasr Clothes & Textiles (Kabo)",
+"name_ar": "النصر للملابس والمنسوجات - كابو",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "KASABF",
+"name": "Certificates Of Odin Egyptian Equity Investment Fund-KASAB",
+"name_ar": "وثائق صندوق أودن للاستثمار في الأسهم المصرية - كسب",
+"sector": "Funds & Diversified",
+"as_of": "2026-12-24"
+},
+{
+"code": "KORA",
+"name": "KORRA",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "KRDI",
+"name": "Al Khair River For Development Agricultural Investment&Envir",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "KWIN",
+"name": "El Kahera El Watania Investment",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "KZPC",
+"name": "Kafr El Zayat Pesticides",
+"name_ar": "كفر الزيات للمبيدات والكيماويات",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "LCSW",
+"name": "Lecico Egypt",
+"name_ar": "ليسيكو مصر",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "LUTS",
+"name": "Lotus For Agricultural Investments And Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "MAAL",
+"name": "Egyptian Gulf Marseilia For Real Estate Investment",
+"name_ar": "مرسيليا المصرية الخليجية للاستثمار العقاري",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "MASR",
+"name": "Madinet Masr For Housing and Development",
+"name_ar": "مدينة مصر للإسكان والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "MATD",
+"name": "Marsa Marsa Alam For Tourism Development",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "MBEG",
+"name": "M.B Engineering",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "MBSC",
+"name": "Misr Beni Suef Cement",
+"name_ar": "مصر بني سويف للأسمنت",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "MCQE",
+"name": "Misr Cement (Qena)",
+"name_ar": "مصر للأسمنت - قنا",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "MCRO",
+"name": "Macro Group Pharmaceuticals - Macro Capital",
+"name_ar": "ماكرو جروب للمستحضرات الطبية",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "MEGM",
+"name": "Middle East Glass Manufacturing",
+"name_ar": "الشرق الأوسط لصناعة الزجاج",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "MENA",
+"name": "Mena Touristic & Real Estate Investment",
+"name_ar": "مينا للاستثمار السياحي والعقاري",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "MEPA",
+"name": "Medical Packaging Company",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "MFPC",
+"name": "Misr Fretilizers Production Company - Mopco",
+"name_ar": "مصر لإنتاج الأسمدة - موبكو",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "MFSC",
+"name": "Misr Duty Free Shops",
+"name_ar": "مصر للأسواق الحرة",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "MHOT",
+"name": "Misr Hotels",
+"name_ar": "مصر للفنادق",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "MICH",
+"name": "Misr Chemical Industries",
+"name_ar": "مصر لصناعة الكيماويات",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "MILS",
+"name": "North Cairo Mills",
+"name_ar": "مطاحن شمال القاهرة",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "MIPH",
+"name": "Minapharm Pharmaceuticals",
+"name_ar": "مينا فارم للأدوية والصناعات الكيماوية",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "MKIT",
+"name": "Misr Kuwait Investment & Trading Co.",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-23"
+},
+{
+"code": "MOED",
+"name": "The Egyptian Modern Education Systems",
+"name_ar": "المصرية لنظم التعليم الحديثة",
+"sector": "Education & Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "MOIL",
+"name": "Maridive & oil services",
+"name_ar": "الخدمات الملاحية والبترولية - ماريديف",
+"sector": "Energy & Support Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "MOIN",
+"name": "Mohandes Insurance",
+"name_ar": "المهندس للتأمين",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "MOSC",
+"name": "Misr Oils & Soap",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "MPCI",
+"name": "Memphis Pharmaceuticals",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "MPCO",
+"name": "Mansourah Poultry",
+"name_ar": "المنصورة للدواجن",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "MPRC",
+"name": "Egyptian Media Production City",
+"name_ar": "المصرية لمدينة الإنتاج الإعلامي",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "MTIE",
+"name": "MM Group For Industry And International Trade",
+"name_ar": "إم إم جروب للصناعة والتجارة العالمية",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "NAHO",
+"name": "Naeem Holding",
+"name_ar": "النعيم القابضة للاستثمارات",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "NAPR",
+"name": "National Printing",
+"name_ar": "الوطنية للطباعة",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "NARE",
+"name": "Naeem Real Estate Holding Group",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "NBKE",
+"name": "National Bank Of Kuwait- Egypt- NBK",
+"name_ar": "بنك الكويت الوطني - مصر",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "NCCW",
+"name": "Nasr Company for Civil Works",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "NCGC",
+"name": "Nile Cotton Ginning",
+"name_ar": "",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "NDRL",
+"name": "National Drilling",
+"name_ar": "",
+"sector": "Energy & Support Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "NEDA",
+"name": "Northern Upper Egypt Development & Agricultural Production",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "NHPS",
+"name": "National Housing for Professional Syndicates",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "NINH",
+"name": "Nozha International Hospital",
+"name_ar": "مستشفى النزهة الدولي",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "NIPH",
+"name": "El-Nile Co. For Pharmaceuticals And Chemical Industries",
+"name_ar": "",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "OBRI",
+"name": "El Obour Real Estate Investment",
+"name_ar": "العبور للاستثمار العقاري",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "OCDI",
+"name": "Six of October Development & Investment (SODIC)",
+"name_ar": "السادس من أكتوبر للتنمية والاستثمار (سوديك)",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "OCPH",
+"name": "October Pharma",
+"name_ar": "أكتوبر فارما",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "ODIN",
+"name": "ODIN Investments",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "OFH",
+"name": "O B Financial Holding",
+"name_ar": "أوراسكوم المالية القابضة",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "OLFI",
+"name": "Obour Land For Food Industries",
+"name_ar": "عبور لاند للصناعات الغذائية",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ORAS",
+"name": "Orascom Construction PLC",
+"name_ar": "أوراسكوم كونستراكشون بي إل سي",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "ORHD",
+"name": "Orascom Development Egypt",
+"name_ar": "أوراسكوم للتنمية مصر",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ORMT",
+"name": "Orascom Investment Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "ORWE",
+"name": "Oriental Weavers",
+"name_ar": "النساجون الشرقيون للسجاد",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "PACH",
+"name": "Paint & Chemicals Industries (Pachin)",
+"name_ar": "البويات والصناعات الكيماوية - باكين",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "PHAR",
+"name": "Egyptian International Pharmaceuticals (EIPICO)",
+"name_ar": "المصرية الدولية للصناعات الدوائية - إيبيكو",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "PHDC",
+"name": "Palm Hills Development Company",
+"name_ar": "بالم هيلز للتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "PHGC",
+"name": "Premium HealthCare Group",
+"name_ar": "",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "PHTV",
+"name": "Pyramisa Hotels",
+"name_ar": "بيراميزا للفنادق والقرى السياحية",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "PIOH",
+"name": "Pioneers Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "POUL",
+"name": "Cairo Poultry",
+"name_ar": "القاهرة للدواجن",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "PRCL",
+"name": "Ceramic & Porcelain",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "PRDC",
+"name": "Pioneers Properties For Urban Development - (PRE Group)",
+"name_ar": "بايونيرز بروبرتيز للتنمية العمرانية",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "PRMH",
+"name": "Prime Holding",
+"name_ar": "برايم القابضة للاستثمارات المالية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "QNBA",
+"name": "Qatar National Bank",
+"name_ar": "بنك قطر الوطني الأهلي (QNB)",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "RACC",
+"name": "Raya Customer Experience",
+"name_ar": "راية لخدمات مراكز الاتصالات",
+"sector": "Telecom, Media & IT",
+"as_of": "2026-12-24"
+},
+{
+"code": "RAKT",
+"name": "Rakta Paper Manufacturing",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "RAYA",
+"name": "Raya Holding For Financial Investments",
+"name_ar": "راية القابضة للاستثمارات المالية",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "RKAZ",
+"name": "REKAZ Financial Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "RMDA",
+"name": "Tenth Of Ramadan Pharmaceutical Industries&Diagnostic-Rameda",
+"name_ar": "العاشر من رمضان للصناعات الدوائية - راميدا",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "ROTO",
+"name": "Rowad Tourism (Al Rowad)",
+"name_ar": "رواد السياحة",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "RREI",
+"name": "Arab Real Estate Investment CO.-ALICO",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "RTVC",
+"name": "Remco for Touristic Villages Construction",
+"name_ar": "",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "RUBX",
+"name": "Rubex International for Plastic and Acrylic Manufacturing",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "SAIB",
+"name": "Societe Arabe Internationale De Banque S.A.E",
+"name_ar": "بنك الشركة المصرفية العربية الدولية",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "SAUD",
+"name": "Al Baraka Bank Egypt",
+"name_ar": "بنك البركة مصر",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "SCEM",
+"name": "Sinai Cement",
+"name_ar": "أسمنت سيناء",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "SCFM",
+"name": "South Cairo & Giza Mills & Bakeries",
+"name_ar": "مطاحن ومخابز جنوب القاهرة والجيزة",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "SCTS",
+"name": "Sues Canal Company For Technology Settling",
+"name_ar": "قناة السويس لتوطين التكنولوجيا",
+"sector": "Education & Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "SDTI",
+"name": "Sharm Dreams Co. for Tourism Investment",
+"name_ar": "شرم دريمز للاستثمار السياحي",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "SEIG",
+"name": "Saudi Egyptian Investment & Finance",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "SEIGA",
+"name": "Saudi Egyptian Investment & Finance $",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "SIMO",
+"name": "Paper Middle East (Simo)",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "SIPC",
+"name": "Sabaa International Company for Pharmaceutical and Chemical",
+"name_ar": "",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "SKPC",
+"name": "Sidi Kerir Petrochemicals - SIDPEC",
+"name_ar": "سيدي كرير للبتروكيماويات (سيدبك)",
+"sector": "Basic Resources & Fertilizers",
+"as_of": "2026-12-24"
+},
+{
+"code": "SMFR",
+"name": "Samad Misr -EGYFERT",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "SMPP",
+"name": "Modern Shorouk Printing & Packaging",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "SNFC",
+"name": "Sharkia National Food",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "SPHT",
+"name": "El Shams Pyramids For Hotels& Touristic Projects",
+"name_ar": "",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "SPIN",
+"name": "Alexandria Spinning & Weaving (SPINALEX)",
+"name_ar": "الإسكندرية للغزل والنسيج - سبينالكس",
+"sector": "Textiles & Durables",
+"as_of": "2026-12-24"
+},
+{
+"code": "SPMD",
+"name": "Speed Medical",
+"name_ar": "سبيد ميديكال",
+"sector": "Healthcare & Pharma",
+"as_of": "2026-12-24"
+},
+{
+"code": "SRWA",
+"name": "Sarwa Capital Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "SUGR",
+"name": "Delta Sugar",
+"name_ar": "الدلتا للسكر",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "SVCE",
+"name": "South Valley Cement",
+"name_ar": "جنوب الوادي للأسمنت",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "SWDY",
+"name": "ELSWEDY ELECTRIC",
+"name_ar": "السويدي إليكتريك",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "TALM",
+"name": "Taaleem Management Services",
+"name_ar": "تعليم لخدمات الإدارة",
+"sector": "Education & Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "TANM",
+"name": "Tanmiya for Real Estate Investment",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "TAQA",
+"name": "Taqa Arabia",
+"name_ar": "طاقة عربية",
+"sector": "Energy & Support Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "TMGH",
+"name": "T M G Holding",
+"name_ar": "مجموعة طلعت مصطفى القابضة",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "TORA",
+"name": "Torah Cement",
+"name_ar": "",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "TRTO",
+"name": "TransOceans Tours",
+"name_ar": "",
+"sector": "Travel & Leisure",
+"as_of": "2026-12-24"
+},
+{
+"code": "TWSA",
+"name": "TAWASOA For Factoring",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "TYCN",
+"name": "Tycoon Holding Company For Financial Investments",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "UASG",
+"name": "United Arab Shipping",
+"name_ar": "العربية المتحدة للشحن والتفريغ",
+"sector": "Shipping & Transportation",
+"as_of": "2026-12-24"
+},
+{
+"code": "UBEE",
+"name": "The United Bank",
+"name_ar": "المصرف المتحد",
+"sector": "Banks",
+"as_of": "2026-12-24"
+},
+{
+"code": "UEFM",
+"name": "Upper Egypt Flour Mills",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "UEGC",
+"name": "Elsaeed Contracting& Real Estate Investment Company SCCD",
+"name_ar": "الصعيد العامة للمقاولات",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "UNIP",
+"name": "Universal For Paper and Packaging Materials (Unipack",
+"name_ar": "يونيفرسال لصناعة مواد التعبئة والتغليف",
+"sector": "Industrial Goods & Construction",
+"as_of": "2026-12-24"
+},
+{
+"code": "UNIT",
+"name": "United Housing & Development",
+"name_ar": "المتحدة للإسكان والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "UPMS",
+"name": "Union Pharmacist Company For Medical Services and Investment",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "UTOP",
+"name": "UTOPIA",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "VALU",
+"name": "U Consumer Finance",
+"name_ar": "يو للتمويل الاستهلاكي (فاليو)",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "VERT",
+"name": "Vertika for Industry & Trade",
+"name_ar": "",
+"sector": "Other",
+"as_of": "2026-12-24"
+},
+{
+"code": "VLMR",
+"name": "Valmore Holding",
+"name_ar": "",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "VLMRA",
+"name": "Valmore Holding-EGP",
+"name_ar": "فالمور القابضة (بالجنيه)",
+"sector": "Non-Bank Financial Services",
+"as_of": "2026-12-24"
+},
+{
+"code": "WCDF",
+"name": "Middle & West Delta Flour Mills",
+"name_ar": "",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "WKOL",
+"name": "Wadi Kom Ombo Land Reclamation",
+"name_ar": "",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+},
+{
+"code": "ZEOT",
+"name": "Extracted Oils",
+"name_ar": "الزيوت المستخلصة ومنتجاتها",
+"sector": "Food, Beverages & Tobacco",
+"as_of": "2026-12-24"
+},
+{
+"code": "ZMID",
+"name": "Zahraa Maadi Investment & Development",
+"name_ar": "زهراء المعادي للاستثمار والتعمير",
+"sector": "Real Estate",
+"as_of": "2026-12-24"
+}
+]

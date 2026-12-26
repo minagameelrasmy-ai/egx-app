@@ -19,7 +19,8 @@ Sources
 
 Usage:  python3 egx.py COMI
 """
-import csv, io, json, math, os, sys, time, urllib.request, urllib.parse, urllib.error
+import csv, io, json, math, os, sys, time, http.cookiejar
+import urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,21 +38,109 @@ FORCE_REFRESH = False
 
 
 # ---------------------------------------------------------------- fetching
+# egx0.com sits behind bot management that answers 403 to requests it dislikes.
+# A bare urllib GET is exactly what it dislikes, and some hosts (Streamlit
+# Community Cloud among them) are served a 403 while an ordinary connection is
+# served normally. So: a real cookie jar, a warm-up GET of the site so any bot
+# cookie is set, a full browser header set, retries, and a fallback chain per
+# source. Which source answered is recorded and shown in the app.
+BROWSER_HEADERS = {
+    "User-Agent": UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept-Encoding": "identity",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+    "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Windows"',
+    "Upgrade-Insecure-Requests": "1",
+    "Connection": "keep-alive",
+}
+
+_JAR = http.cookiejar.CookieJar()
+_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_WARMED = {}
+SOURCE_LOG = []
+FORCE_SOURCE = os.environ.get("EGX_FORCE_SOURCE", "").strip().lower()
+
+
+def now_cairo():
+    return datetime.now(CAIRO)
+
+
+def _note(key, source, ok, detail=""):
+    SOURCE_LOG.append({"key": key, "source": source, "ok": bool(ok),
+                       "detail": (detail or "")[:300], "at": now_cairo().isoformat()})
+
+
+def _headers(url, data=None):
+    h = dict(BROWSER_HEADERS)
+    if "egx0.com" in url:
+        h["Referer"] = "https://egx0.com/"
+        h["Accept"] = "*/*"
+        if data:
+            h["Content-Type"] = "application/json"
+    elif "tradingview.com" in url:
+        h["Referer"] = "https://www.tradingview.com/"
+        h["Origin"] = "https://www.tradingview.com"
+        h["Accept"] = "application/json"
+        if data:
+            h["Content-Type"] = "application/json"
+    elif "yahoo.com" in url:
+        h["Referer"] = "https://finance.yahoo.com/"
+        h["Accept"] = "application/json"
+    return h
+
+
+def _warm(host):
+    """One GET of the site's home page so any bot-management cookie is set."""
+    if _WARMED.get(host):
+        return
+    _WARMED[host] = True
+    try:
+        url = "https://%s/" % host
+        _OPENER.open(urllib.request.Request(url, headers=_headers(url)), timeout=15).read(2048)
+    except Exception:                                     # noqa: BLE001
+        pass
+
+
 def _get(url, data=None, timeout=30, tries=3):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, data=data, headers={
-                "User-Agent": UA,
-                "Accept": "*/*",
-                "Content-Type": "application/json",
-            })
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            if "egx0.com" in url:
+                _warm("egx0.com")
+            elif "yahoo.com" in url:
+                _warm("fc.yahoo.com")
+            req = urllib.request.Request(url, data=data, headers=_headers(url, data))
+            with _OPENER.open(req, timeout=timeout) as r:
                 return r.read()
-        except Exception as e:            # noqa: BLE001
-            last = e
-            time.sleep(1.5 * (i + 1))
+        except urllib.error.HTTPError as e:
+            last = "HTTP %s %s" % (e.code, e.reason)
+        except Exception as e:                            # noqa: BLE001
+            last = str(e)
+        if i < tries - 1:
+            time.sleep(1.2 * (i + 1))
     raise RuntimeError("fetch failed %s: %s" % (url, last))
+
+
+def _chain(key, options, required=True):
+    """Try each (label, callable) in order; record every attempt in SOURCE_LOG."""
+    errs = []
+    for label, fn in options:
+        if FORCE_SOURCE and FORCE_SOURCE not in label.lower():
+            continue
+        try:
+            val = fn()
+            _note(key, label, True)
+            return val, label, errs
+        except Exception as e:                            # noqa: BLE001
+            errs.append("%s: %s" % (label, str(e)[:160]))
+            _note(key, label, False, str(e))
+    if required:
+        raise RuntimeError("; ".join(errs) or ("no source available for %s" % key))
+    return None, None, errs
 
 
 def _cached(name, url, data=None, ttl_hours=6):
@@ -97,32 +186,46 @@ def history_egx0(symbol):
                   "freshness": "يومي - إغلاق الجلسة (end-of-day)"}
 
 
-def history_yahoo(symbol):
-    url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s.CA?range=3y&interval=1d"
-           % symbol)
-    raw = _cached("yahoo_chart_%s" % symbol, url)
+def history_yahoo_any(ticker, rng="3y"):
+    """Yahoo v8 chart for any ticker. Its quote meta is stale junk for EGX symbols,
+    so only the timestamp/quote series is used, never regularMarketPrice."""
+    safe = ticker.replace("^", "ix-").replace("=", "_")
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=1d"
+           % (urllib.parse.quote(ticker), rng))
+    raw = _cached("yahoo_%s_%s" % (safe, rng), url)
     d = json.loads(raw.decode("utf-8"))
-    res = d["chart"]["result"][0]
+    res = (d.get("chart", {}).get("result") or [None])[0]
+    if not res:
+        raise RuntimeError("Yahoo returned no chart for %s" % ticker)
     ts = res.get("timestamp") or []
-    q = res["indicators"]["quote"][0]
+    ind = res.get("indicators") or {}
+    quote = (ind.get("quote") or [{}])[0]
+    adjc = (ind.get("adjclose") or [{}])[0].get("adjclose") or []
+    closes = quote.get("close") or []
     bars = []
     for i, t in enumerate(ts):
-        c = q["close"][i]
+        c = closes[i] if i < len(closes) else None
         if c is None:
             continue
+        a = adjc[i] if (i < len(adjc) and adjc[i] is not None) else c
         bars.append({
             "date": datetime.fromtimestamp(t, CAIRO).strftime("%Y-%m-%d"),
-            "open": q["open"][i] or c, "high": q["high"][i] or c,
-            "low": q["low"][i] or c, "close": c, "adj": c,
-            "volume": q["volume"][i] or 0,
+            "open": (quote.get("open") or [None] * len(ts))[i] or c,
+            "high": (quote.get("high") or [None] * len(ts))[i] or c,
+            "low": (quote.get("low") or [None] * len(ts))[i] or c,
+            "close": c, "adj": a,
+            "volume": (quote.get("volume") or [0] * len(ts))[i] or 0,
         })
-    return bars, {"source": "Yahoo Finance v8 chart (%s.CA)" % symbol,
-                  "url": url, "fetched_at": now_cairo().isoformat(),
+    if not bars:
+        raise RuntimeError("Yahoo returned an empty series for %s" % ticker)
+    bars.sort(key=lambda b: b["date"])
+    return bars, {"source": "Yahoo Finance v8 chart (%s)" % ticker, "url": url,
+                  "fetched_at": now_cairo().isoformat(),
                   "freshness": "يومي - إغلاق الجلسة (end-of-day)"}
 
 
-def now_cairo():
-    return datetime.now(CAIRO)
+def history_yahoo(symbol):
+    return history_yahoo_any(symbol + ".CA")
 
 
 def snapshot():
@@ -203,6 +306,20 @@ def tradingview(symbol):
             dropped.append(c)
         time.sleep(0.05)
     return out, prov, dropped
+
+
+TICKERS_JSON = os.path.join(HERE, "tickers.json")
+
+
+def universe_static():
+    """Ticker list committed next to the code, so the picker needs no live call."""
+    if not os.path.exists(TICKERS_JSON):
+        raise RuntimeError("tickers.json is missing next to egx.py")
+    with open(TICKERS_JSON, encoding="utf-8") as f:
+        uni = json.load(f)
+    if not uni:
+        raise RuntimeError("tickers.json is empty")
+    return uni
 
 
 def egx0_universe():
@@ -603,39 +720,82 @@ def analyse(symbol, force=False):
 
 
 def _analyse(symbol):
+    del SOURCE_LOG[:]
     symbol = symbol.strip().upper()
     prov = {}
-    try:
-        bars, p = history_egx0(symbol)
-        prov["prices"] = p
-    except Exception as e:                                  # noqa: BLE001
-        bars, p = history_yahoo(symbol)
-        prov["prices"] = p
-        prov["prices"]["note"] = "egx0 failed (%s); used Yahoo fallback" % e
+
+    (bars, prov["prices"]), src, failed = _chain("prices", [
+        ("egx0.com CSV", lambda: history_egx0(symbol)),
+        ("Yahoo Finance", lambda: history_yahoo(symbol)),
+    ])
+    prov["prices"]["used"] = src
+    if failed:
+        prov["prices"]["failed_sources"] = failed
     if len(bars) < 260:
         raise RuntimeError("not enough history for %s: %d bars" % (symbol, len(bars)))
 
-    idx_bars, prov["index"] = history_egx0("EGX30.INDX")
-    fx_bars, prov["usdegp"] = history_egx0("USDEGP.FOREX")
-    usdegp = fx_bars[-1]["close"]
-    prov["usdegp"]["value"] = usdegp
-    prov["usdegp"]["as_of"] = fx_bars[-1]["date"]
+    idx, _, idx_err = _chain("index", [
+        ("egx0.com CSV", lambda: history_egx0("EGX30.INDX")),
+        ("Yahoo Finance", lambda: history_yahoo_any("^EGX30.CA")),
+    ], required=False)
+    if idx:
+        idx_bars, prov["index"] = idx
+    else:
+        idx_bars = []
+        prov["index"] = {"source": "غير متاح", "note": "; ".join(idx_err)}
 
-    snap, prov["snapshot"] = snapshot()
+    fx, _, fx_err = _chain("usdegp", [
+        ("egx0.com CSV", lambda: history_egx0("USDEGP.FOREX")),
+        ("Yahoo Finance", lambda: history_yahoo_any("EGP=X")),
+    ], required=False)
+    if fx:
+        fx_bars, prov["usdegp"] = fx
+        usdegp = fx_bars[-1]["close"]
+        prov["usdegp"]["value"] = usdegp
+        prov["usdegp"]["as_of"] = fx_bars[-1]["date"]
+    else:
+        usdegp = None
+        prov["usdegp"] = {"source": "غير متاح", "value": None, "as_of": None,
+                          "note": "; ".join(fx_err)}
+
+    snap = {}
+    try:
+        snap, prov["snapshot"] = snapshot()
+        _note("snapshot", "egx0.com CSV", True)
+    except Exception as e:                                # noqa: BLE001
+        prov["snapshot"] = {"source": "غير متاح", "note": str(e)[:300]}
+        _note("snapshot", "egx0.com CSV", False, str(e))
     snap_row = snap.get(symbol)
-    if snap_row is None:
-        raise RuntimeError("symbol %s not in EGX snapshot" % symbol)
 
-    macro_rows, prov["macro"] = macro()
-    div_rows, prov["dividends"] = dividends(symbol)
-    tv, prov["fundamentals"], dropped = tradingview(symbol)
+    try:
+        macro_rows, prov["macro"] = macro()
+        _note("macro", "egx0.com CSV", True)
+    except Exception as e:                                # noqa: BLE001
+        macro_rows, prov["macro"] = {}, {"source": "غير متاح", "note": str(e)[:300]}
+        _note("macro", "egx0.com CSV", False, str(e))
+
+    try:
+        div_rows, prov["dividends"] = dividends(symbol)
+        _note("dividends", "egx0.com CSV", True)
+    except Exception as e:                                # noqa: BLE001
+        div_rows, prov["dividends"] = [], {"source": "غير متاح", "note": str(e)[:300]}
+        _note("dividends", "egx0.com CSV", False, str(e))
+
+    try:
+        tv, prov["fundamentals"], dropped = tradingview(symbol)
+        _note("fundamentals", "TradingView scanner", True)
+    except Exception as e:                                # noqa: BLE001
+        tv, dropped = {}, list(TV_COLUMNS)
+        prov["fundamentals"] = {"source": "غير متاح", "note": str(e)[:300]}
+        _note("fundamentals", "TradingView scanner", False, str(e))
 
     price_close = bars[-1]["close"]
-    data = {
+    return {
         "symbol": symbol,
         "generated_at": now_cairo().isoformat(),
         "usdegp": usdegp,
         "provenance": prov,
+        "source_log": list(SOURCE_LOG),
         "tradingview_dropped_columns": dropped,
         "swing": swing_view(bars, idx_bars, snap_row, usdegp),
         "fundamental": fundamental_view(tv, snap_row, usdegp, macro_rows, price_close, div_rows),
@@ -646,7 +806,6 @@ def _analyse(symbol):
         "last_bar": bars[-1],
         "prev_bar": bars[-2],
     }
-    return data
 
 
 def main():

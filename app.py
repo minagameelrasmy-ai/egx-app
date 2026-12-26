@@ -94,8 +94,12 @@ def show_metric(label, value, help_text=None):
 # ------------------------------------------------------------------ data
 @st.cache_data(ttl=1800, show_spinner=False)
 def universe():
-    rows = egx.egx0_universe()
-    rows = [r for r in rows if r["code"]]
+    """The bundled ticker list first, so the picker works with no live call at all."""
+    try:
+        rows = egx.universe_static()
+    except Exception:                                      # noqa: BLE001
+        rows = egx.egx0_universe()
+    rows = [r for r in rows if r.get("code")]
     rows.sort(key=lambda r: r["code"])
     return rows
 
@@ -152,6 +156,21 @@ with st.spinner("بجيب البيانات وأحسب المؤشرات..."):
         st.stop()
 
 s, f, prov = d["swing"], d["fundamental"], d["provenance"]
+
+log = d.get("source_log") or []
+failed = [x for x in log if not x["ok"]]
+used_prices = (prov.get("prices") or {}).get("used") or "غير متاح"
+if failed:
+    names = "، ".join(sorted({x["source"] for x in failed}))
+    st.warning("مصدر مش راضي يرد من السيرفر ده: %s. اللي ظاهر تحت إما من مصدر بديل "
+               "(مكتوب جنبه) أو «غير متاح». مفيش رقم واحد متقدّر." % names)
+with st.expander("حالة المصادر — مين رد ومين لأ"):
+    cap("الأسعار جاية من: %s" % used_prices)
+    for x in log:
+        st.markdown("- %s **%s** — %s%s" % (
+            "✅" if x["ok"] else "❌", x["source"],
+            "رد" if x["ok"] else "فشل",
+            "" if x["ok"] else (": " + x["detail"][:160])))
 px, tr, ind, rng, lv = s["price"], s["trend"], s["indicators"], s["range"], s["levels"]
 v, prof, bg = f["valuation"], f["profitability"], f["balance_and_growth"]
 name_ar = f["identity"]["name_ar"] or f["identity"]["name_en"]
