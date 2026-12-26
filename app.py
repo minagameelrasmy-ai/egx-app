@@ -3,14 +3,23 @@
 تطبيق تحليل أسهم البورصة المصرية
 واجهة Streamlit فوق محرك egx.py. بيانات يومية مجانية بدون أي مفاتيح.
 """
+import json
 import os
 import re
 import sys
+import urllib.request
+from datetime import datetime, timezone, timedelta
 from datetime import datetime
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+
+try:
+    from zoneinfo import ZoneInfo
+    CAIRO_TZ = ZoneInfo("Africa/Cairo")
+except Exception:                                         # noqa: BLE001
+    CAIRO_TZ = timezone(timedelta(hours=2))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -102,6 +111,87 @@ def universe():
     rows = [r for r in rows if r.get("code")]
     rows.sort(key=lambda r: r["code"])
     return rows
+
+
+TV_RATING_COLUMNS = ["Recommend.All", "Recommend.MA", "Recommend.Other",
+                     "recommendation_mark", "recommendation_buy", "recommendation_hold",
+                     "recommendation_sell", "recommendation_total", "price_target_average"]
+TV_SCAN_URL = "https://scanner.tradingview.com/egypt/scan"
+TV_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+
+def _tv_headers():
+    return {"User-Agent": TV_UA, "Accept": "application/json",
+            "Content-Type": "application/json",
+            "Accept-Language": "ar-EG,ar;q=0.9,en;q=0.8",
+            "Referer": "https://www.tradingview.com/",
+            "Origin": "https://www.tradingview.com"}
+
+
+def _tv_post(columns, symbol):
+    """Our own POST to the scanner: plain urllib, browser headers. No engine needed."""
+    body = json.dumps({"symbols": {"tickers": ["EGX:" + symbol], "query": {"types": []}},
+                       "columns": columns}).encode()
+    req = urllib.request.Request(TV_SCAN_URL, data=body, headers=_tv_headers())
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def _tv_parse(raw, columns, symbol):
+    text = raw.decode("utf-8", "replace")
+    try:
+        d = json.loads(text)
+    except Exception:                                     # noqa: BLE001
+        raise RuntimeError("رد غير مفهوم من TradingView: %s" % text[:120])
+    rows = d.get("data") or []
+    if not rows:
+        raise RuntimeError("TradingView رجّع صفر صفوف (totalCount=%s، أول الرد: %s)"
+                           % (d.get("totalCount"), text[:100]))
+    out = dict(zip(columns, rows[0]["d"]))
+    return out
+
+
+def _rating_ok(out):
+    """A row of Nones is not an answer: it is the same empty block by another name."""
+    return any(out.get(k) is not None for k in
+               ("Recommend.All", "Recommend.MA", "Recommend.Other", "recommendation_mark"))
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def fetch_rating(symbol):
+    """TradingView's rating, fetched by app.py itself first, so this file stands alone.
+    Returns (values, provenance). Raises with the reasons when nothing usable comes back."""
+    problems = []
+
+    # 1) our own request, two column sets: the rating fields alone, then with close
+    for cols, tag in ((TV_RATING_COLUMNS, "المحاولة الأولى"),
+                      (["close"] + TV_RATING_COLUMNS, "المحاولة الثانية")):
+        try:
+            out = _tv_parse(_tv_post(cols, symbol), cols, symbol)
+            if _rating_ok(out):
+                return out, {"source": "TradingView scanner (تقييم فني وتوصيات محللين، EGX:%s)"
+                                       % symbol,
+                             "url": TV_SCAN_URL,
+                             "fetched_at": datetime.now(CAIRO_TZ).isoformat(),
+                             "freshness": "لقطة متأخرة من TradingView، محسوبة على آخر جلسة"}
+            problems.append("%s: الصف رجع فاضي (كل القيم None)" % tag)
+        except Exception as exc:                          # noqa: BLE001
+            problems.append("%s: %s" % (tag, str(exc)[:140]))
+
+    # 2) the engine's own function, when this egx.py has one
+    if hasattr(egx, "tradingview_rating"):
+        try:
+            out, prov = egx.tradingview_rating(symbol)
+            if _rating_ok(out):
+                prov = dict(prov)
+                prov["source"] = (prov.get("source") or "TradingView scanner") + " — عبر egx.py"
+                return out, prov
+            problems.append("egx.py: الصف رجع فاضي")
+        except Exception as exc:                          # noqa: BLE001
+            problems.append("egx.py: %s" % str(exc)[:140])
+
+    raise RuntimeError(" · ".join(problems))
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -257,7 +347,11 @@ try:
     cap("آخر سحب للبيانات: %s بتوقيت جهازك" % dt_or_na(pf("prices")))
 
     # ---------------------------------------------------------- TradingView rating
-    rt = d.get("rating") or {}
+    try:
+        rt, rt_prov = fetch_rating(symbol)
+    except Exception as exc:                              # noqa: BLE001
+        rt, rt_prov = {}, {}
+        st.warning("تقييم TradingView مش راضي يرد دلوقتي: %s" % str(exc)[:160])
 
     def tech_ar(v):
         """TradingView's -1..+1 technical scale, in words."""
@@ -305,7 +399,7 @@ try:
             if rt.get("price_target_average") else "غير متاح"]])
     cap("المصدر: %s · وقت الحساب: %s. ده تقييم TradingView نفسه مش تقييم مننا، ومش توصية. "
         "المقياس الفني من -1 لـ+1: فوق 0.5 شراء قوي، من 0.1 شراء، حول الصفر محايد، تحت -0.1 بيع."
-        % (pf("rating", "source") or "غير متاح", dt_or_na(pf("rating"))))
+        % (rt_prov.get("source") or "غير متاح", dt_or_na(rt_prov.get("fetched_at"))))
 
     tab_swing, tab_fund = st.tabs(["سوينج", "فندامنتال"])
 

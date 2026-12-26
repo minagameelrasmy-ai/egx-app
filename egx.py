@@ -353,6 +353,9 @@ def tradingview_rating(symbol):
     if not rows:
         raise RuntimeError("TradingView returned no rating row for %s" % symbol)
     out = dict(zip(TV_RATING_COLUMNS, rows[0]["d"]))
+    if not any(out.get(k) is not None for k in
+               ("Recommend.All", "Recommend.MA", "Recommend.Other", "recommendation_mark")):
+        raise RuntimeError("TradingView رجّع صف فاضي لكل حقول التقييم (EGX:%s)" % symbol)
     prov = {"source": "TradingView scanner (تقييم فني وتوصيات محللين، EGX:%s)" % symbol,
             "url": "https://scanner.tradingview.com/egypt/scan",
             "fetched_at": now_cairo().isoformat(),
