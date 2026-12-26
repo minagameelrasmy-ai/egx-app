@@ -60,9 +60,20 @@ BROWSER_HEADERS = {
 
 _JAR = http.cookiejar.CookieJar()
 _OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+# Bot filters (Cloudflare and friends) score the TLS/HTTP2 fingerprint, not only the
+# headers. curl_cffi reproduces Chrome's fingerprint, which plain urllib cannot.
+# Optional: without it the code falls back to urllib.
+try:
+    from curl_cffi import requests as _cffi
+    _CSESSION = _cffi.Session()
+except Exception:                                         # noqa: BLE001
+    _cffi = None
+    _CSESSION = None
 _WARMED = {}
 SOURCE_LOG = []
 FORCE_SOURCE = os.environ.get("EGX_FORCE_SOURCE", "").strip().lower()
+SKIP_SOURCES = [x.strip().lower() for x in
+                os.environ.get("EGX_SKIP_SOURCES", "").split(",") if x.strip()]
 
 
 def now_cairo():
@@ -98,9 +109,12 @@ def _warm(host):
     if _WARMED.get(host):
         return
     _WARMED[host] = True
+    url = "https://%s/" % host
     try:
-        url = "https://%s/" % host
-        _OPENER.open(urllib.request.Request(url, headers=_headers(url)), timeout=15).read(2048)
+        if _CSESSION is not None:
+            _CSESSION.get(url, headers=_headers(url), timeout=20, impersonate="chrome")
+        else:
+            _OPENER.open(urllib.request.Request(url, headers=_headers(url)), timeout=15).read(2048)
     except Exception:                                     # noqa: BLE001
         pass
 
@@ -113,6 +127,13 @@ def _get(url, data=None, timeout=30, tries=3):
                 _warm("egx0.com")
             elif "yahoo.com" in url:
                 _warm("fc.yahoo.com")
+            if _CSESSION is not None:
+                r = _CSESSION.request("POST" if data else "GET", url, data=data,
+                                      headers=_headers(url, data), timeout=timeout,
+                                      impersonate="chrome")
+                if r.status_code >= 400:
+                    raise RuntimeError("HTTP %s" % r.status_code)
+                return r.content
             req = urllib.request.Request(url, data=data, headers=_headers(url, data))
             with _OPENER.open(req, timeout=timeout) as r:
                 return r.read()
@@ -129,7 +150,12 @@ def _chain(key, options, required=True):
     """Try each (label, callable) in order; record every attempt in SOURCE_LOG."""
     errs = []
     for label, fn in options:
-        if FORCE_SOURCE and FORCE_SOURCE not in label.lower():
+        low = label.lower()
+        if FORCE_SOURCE and FORCE_SOURCE not in low:
+            continue
+        if any(sk in low for sk in SKIP_SOURCES):
+            errs.append("%s: skipped by EGX_SKIP_SOURCES" % label)
+            _note(key, label, False, "skipped by EGX_SKIP_SOURCES")
             continue
         try:
             val = fn()
@@ -308,6 +334,36 @@ def tradingview(symbol):
     return out, prov, dropped
 
 
+TV_PERF_COLUMNS = ["Perf.W", "Perf.1M", "Perf.3M", "Perf.6M", "Perf.Y"]
+
+
+def tradingview_perf(symbol):
+    """Stock vs EGX 30 performance from the scanner, one keyless call.
+    Price return only: TradingView's Perf fields are not dividend adjusted, so this
+    is a labelled fallback for relative strength, never a replacement for the
+    adjusted series computed from history."""
+    body = json.dumps({"symbols": {"tickers": ["EGX:" + symbol, "EGX:EGX30"],
+                                   "query": {"types": []}},
+                       "columns": TV_PERF_COLUMNS}).encode()
+    raw = _get("https://scanner.tradingview.com/egypt/scan", data=body)
+    d = json.loads(raw.decode())
+    rows = {r["s"]: r["d"] for r in (d.get("data") or [])}
+    stock, index = rows.get("EGX:" + symbol), rows.get("EGX:EGX30")
+    if not stock or not index:
+        raise RuntimeError("TradingView returned no performance rows")
+    out = {}
+    for key, col in (("1w", "Perf.W"), ("1m", "Perf.1M"), ("3m", "Perf.3M"),
+                     ("6m", "Perf.6M"), ("1y", "Perf.Y")):
+        i = TV_PERF_COLUMNS.index(col)
+        sp, xp = stock[i], index[i]
+        out[key] = {"stock_pct": sp, "index_pct": xp,
+                    "diff_pp": (sp - xp) if (sp is not None and xp is not None) else None}
+    return out, {"source": "TradingView scanner — عائد السعر مقابل EGX 30",
+                 "url": "https://scanner.tradingview.com/egypt/scan",
+                 "fetched_at": now_cairo().isoformat(),
+                 "freshness": "لقطة متأخرة، عائد على السعر غير معدّل للتوزيعات"}
+
+
 TICKERS_JSON = os.path.join(HERE, "tickers.json")
 
 
@@ -483,6 +539,9 @@ def swing_view(bars, index_bars, snap_row, usdegp):
     idx = {b["date"]: b["close"] for b in index_bars}
     pairs = [(b["date"], b["adj"]) for b in bars if b["date"] in idx]
     rs = {}
+    for label in ("1w", "1m", "3m", "6m", "1y"):
+        rs[label] = {"from": None, "to": None, "stock_pct": None,
+                     "index_pct": None, "diff_pp": None}
     for label, n in (("1w", 5), ("1m", 21), ("3m", 63), ("6m", 126), ("1y", 252)):
         if len(pairs) > n:
             d0, p0 = pairs[-1 - n]
@@ -719,30 +778,23 @@ def analyse(symbol, force=False):
         FORCE_REFRESH = False
 
 
+def _rs_fallback(symbol, idx_bars):
+    """Only when the index history is unavailable: same periods, price-only."""
+    if idx_bars:
+        return None
+    try:
+        rs, prov = tradingview_perf(symbol)
+        _note("relative_strength", "TradingView scanner", True)
+        return {"values": rs, "provenance": prov}
+    except Exception as e:                                # noqa: BLE001
+        _note("relative_strength", "TradingView scanner", False, str(e))
+        return None
+
+
 def _analyse(symbol):
     del SOURCE_LOG[:]
     symbol = symbol.strip().upper()
     prov = {}
-
-    (bars, prov["prices"]), src, failed = _chain("prices", [
-        ("egx0.com CSV", lambda: history_egx0(symbol)),
-        ("Yahoo Finance", lambda: history_yahoo(symbol)),
-    ])
-    prov["prices"]["used"] = src
-    if failed:
-        prov["prices"]["failed_sources"] = failed
-    if len(bars) < 260:
-        raise RuntimeError("not enough history for %s: %d bars" % (symbol, len(bars)))
-
-    idx, _, idx_err = _chain("index", [
-        ("egx0.com CSV", lambda: history_egx0("EGX30.INDX")),
-        ("Yahoo Finance", lambda: history_yahoo_any("^EGX30.CA")),
-    ], required=False)
-    if idx:
-        idx_bars, prov["index"] = idx
-    else:
-        idx_bars = []
-        prov["index"] = {"source": "غير متاح", "note": "; ".join(idx_err)}
 
     fx, _, fx_err = _chain("usdegp", [
         ("egx0.com CSV", lambda: history_egx0("USDEGP.FOREX")),
@@ -757,6 +809,69 @@ def _analyse(symbol):
         usdegp = None
         prov["usdegp"] = {"source": "غير متاح", "value": None, "as_of": None,
                           "note": "; ".join(fx_err)}
+
+    bars, price_err = None, None
+    try:
+        (bars, prov["prices"]), src, failed = _chain("prices", [
+            ("egx0.com CSV", lambda: history_egx0(symbol)),
+            ("Yahoo Finance", lambda: history_yahoo(symbol)),
+        ])
+        prov["prices"]["used"] = src
+        if failed:
+            prov["prices"]["failed_sources"] = failed
+    except Exception as e:                                # noqa: BLE001
+        price_err = str(e)
+        prov["prices"] = {"source": "غير متاح", "note": price_err[:300]}
+
+    # No history from anywhere: fall back to a last-session snapshot from the
+    # TradingView scanner (keyless, server-friendly). Indicators that need a
+    # history are then reported missing, never estimated.
+    if bars is None:
+        try:
+            tv, prov["fundamentals"], dropped = tradingview(symbol)
+            _note("fundamentals", "TradingView scanner", True)
+        except Exception as e:                            # noqa: BLE001
+            raise RuntimeError("no price history (%s) and no snapshot (%s)"
+                               % (price_err, str(e)[:200]))
+        try:
+            snap, prov["snapshot"] = snapshot()
+            _note("snapshot", "egx0.com CSV", True)
+        except Exception as e:                            # noqa: BLE001
+            snap = {}
+            prov["snapshot"] = {"source": "غير متاح", "note": str(e)[:300]}
+            _note("snapshot", "egx0.com CSV", False, str(e))
+        try:
+            macro_rows, prov["macro"] = macro()
+        except Exception:                                 # noqa: BLE001
+            macro_rows = {}
+        return {
+            "symbol": symbol,
+            "mode": "snapshot",
+            "generated_at": now_cairo().isoformat(),
+            "usdegp": usdegp,
+            "provenance": prov,
+            "source_log": list(SOURCE_LOG),
+            "snapshot": tv,
+            "price_error": price_err,
+            "fundamental": fundamental_view(tv, snap.get(symbol), usdegp, macro_rows,
+                                            _num(tv.get("close"))),
+            "chart": [],
+            "last_bar": None,
+            "prev_bar": None,
+        }
+
+    if len(bars) < 260:
+        raise RuntimeError("not enough history for %s: %d bars" % (symbol, len(bars)))
+
+    idx, _, idx_err = _chain("index", [
+        ("egx0.com CSV", lambda: history_egx0("EGX30.INDX")),
+        ("Yahoo Finance", lambda: history_yahoo_any("^EGX30.CA")),
+    ], required=False)
+    if idx:
+        idx_bars, prov["index"] = idx
+    else:
+        idx_bars = []
+        prov["index"] = {"source": "غير متاح", "note": "; ".join(idx_err)}
 
     snap = {}
     try:
@@ -792,12 +907,14 @@ def _analyse(symbol):
     price_close = bars[-1]["close"]
     return {
         "symbol": symbol,
+        "mode": "full",
         "generated_at": now_cairo().isoformat(),
         "usdegp": usdegp,
         "provenance": prov,
         "source_log": list(SOURCE_LOG),
         "tradingview_dropped_columns": dropped,
         "swing": swing_view(bars, idx_bars, snap_row, usdegp),
+        "rs_tv": _rs_fallback(symbol, idx_bars),
         "fundamental": fundamental_view(tv, snap_row, usdegp, macro_rows, price_close, div_rows),
         "chart": chart_series(bars, 120),
         "cross_check_tv": {k: tv.get(k) for k in

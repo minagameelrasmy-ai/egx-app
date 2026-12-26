@@ -109,6 +109,17 @@ def load(symbol, counter):
     return egx.analyse(symbol, force=counter > 0)
 
 
+def static_sector(symbol):
+    """Sector from the bundled ticker list: static data, no network call."""
+    try:
+        for r in egx.universe_static():
+            if r.get("code") == symbol:
+                return r.get("sector") or ""
+    except Exception:                                      # noqa: BLE001
+        pass
+    return ""
+
+
 def label_for(r):
     name = r["name_ar"] or r["name"]
     return "%s — %s" % (r["code"], name)
@@ -155,28 +166,71 @@ with st.spinner("بجيب البيانات وأحسب المؤشرات..."):
         cap("تفاصيل تقنية: %s" % exc)
         st.stop()
 
-s, f, prov = d["swing"], d["fundamental"], d["provenance"]
+f, prov = d["fundamental"], d["provenance"]
+s = d.get("swing")
 
 log = d.get("source_log") or []
 failed = [x for x in log if not x["ok"]]
 used_prices = (prov.get("prices") or {}).get("used") or "غير متاح"
-if failed:
-    names = "، ".join(sorted({x["source"] for x in failed}))
-    st.warning("مصدر مش راضي يرد من السيرفر ده: %s. اللي ظاهر تحت إما من مصدر بديل "
-               "(مكتوب جنبه) أو «غير متاح». مفيش رقم واحد متقدّر." % names)
+ok_keys = {x["key"] for x in log if x["ok"]}
+missing_notes = []
+if "prices" in ok_keys:
+    st.success("الأسعار شغالة من %s · الدولار %s · الفندامنتال %s"
+               % (used_prices,
+                  "شغال" if "usdegp" in ok_keys else "غير متاح",
+                  "شغال" if "fundamentals" in ok_keys else "غير متاح"))
+else:
+    st.error("مفيش أي مصدر بيرد بتاريخ الأسعار من السيرفر ده.")
+if "index" not in ok_keys:
+    if d.get("rs_tv"):
+        missing_notes.append("مؤشر EGX 30 نفسه مش متاح من السيرفر ده، فالقوة النسبية "
+                             "محسوبة من TradingView على السعر غير المعدّل (مش شامل التوزيعات).")
+    else:
+        missing_notes.append("مؤشر EGX 30 مش متاح من السيرفر ده، فالقوة النسبية مش متاحة هنا. "
+                             "على اللابتوب بتتحسب عادي.")
+if "snapshot" not in ok_keys:
+    missing_notes.append("لقطة السوق الكاملة مش متاحة، فبعض خانات القطاع والتوزيعات جاية من "
+                         "TradingView أو من قائمة الأسهم المرفقة.")
+if missing_notes:
+    st.info(" ".join(missing_notes))
 with st.expander("حالة المصادر — مين رد ومين لأ"):
     cap("الأسعار جاية من: %s" % used_prices)
     for x in log:
-        st.markdown("- %s **%s** — %s%s" % (
-            "✅" if x["ok"] else "❌", x["source"],
+        st.markdown("- **%s** — %s%s" % (
+            x["source"],
             "رد" if x["ok"] else "فشل",
             "" if x["ok"] else (": " + x["detail"][:160])))
+
+if d.get("mode") == "snapshot":
+    sn = d.get("snapshot") or {}
+    st.warning("السيرفر ده مش بيوصل لتاريخ الأسعار من أي مصدر، فالمؤشرات اللي محتاجة تاريخ "
+               "(الدعم والمقاومة، القوة النسبية، حجم المركز) مش متاحة هنا. اللي تحت لقطة "
+               "آخر جلسة من TradingView، متأخرة 15 دقيقة، مش محسوبة ولا مقدّرة.")
+    facts([["الإغلاق (جنيه)", n(sn.get("close"))],
+           ["التغير", p((sn.get("change") or 0) * 100 if isinstance(sn.get("change"), float) else None)],
+           ["أعلى سعر", n(sn.get("high"))],
+           ["أدنى سعر", n(sn.get("low"))],
+           ["الفوليوم (عدد الأسهم)", n(sn.get("average_volume_30d_calc") or None, 0)],
+           ["RSI(14)", n(sn.get("RSI"), 1)],
+           ["متوسط 50 يوم", n(sn.get("SMA50"))],
+           ["متوسط 200 يوم", n(sn.get("SMA200"))],
+           ["ATR(14)", n(sn.get("ATR"))],
+           ["مدى 52 أسبوع", "%s إلى %s" % (n(sn.get("price_52_week_low")), n(sn.get("price_52_week_high")))]])
+    v0, prof0 = f["valuation"], f["profitability"]
+    facts([["مكرر الربحية P/E", n(v0.get("pe_ttm"))],
+           ["مكرر الدفترية P/B", n(v0.get("pb"))],
+           ["العائد على حقوق الملكية ROE", pn(prof0.get("roe_pct"))],
+           ["ربحية السهم EPS (جنيه)", n(v0.get("eps_diluted_ttm"))],
+           ["القيمة السوقية", big(v0.get("market_cap_egp"))]])
+    cap("المصدر: TradingView scanner — لقطة متأخرة. تاريخ السحب: %s" % ar_dt(d["generated_at"]))
+    st.stop()
+
 px, tr, ind, rng, lv = s["price"], s["trend"], s["indicators"], s["range"], s["levels"]
 v, prof, bg = f["valuation"], f["profitability"], f["balance_and_growth"]
 name_ar = f["identity"]["name_ar"] or f["identity"]["name_en"]
 
 st.markdown("## %s — %s" % (symbol, name_ar))
-cap("القطاع: %s / %s" % (f["identity"]["sector_egx0"] or "غير متاح",
+cap("القطاع: %s / %s" % (f["identity"]["sector_egx0"] or f["identity"].get("sector_tv") or static_sector(symbol) or "غير متاح",
                                 f["identity"]["industry_egx0"] or "غير متاح"))
 cap("آخر جلسة: %s · البيانات يومية على الإغلاق، مش لحظية · الدولار: %s جنيه (%s)" % (
     ar_date(s["as_of"]), n(d["usdegp"]), ar_date(prov["usdegp"]["as_of"])))
@@ -282,10 +336,23 @@ with tab_swing:
     st.markdown("### القوة النسبية مقابل EGX 30")
     cap("عائد السهم على الإغلاق المعدّل (شامل التوزيعات وتجزئة الأسهم)، على نفس تواريخ المؤشر.")
     names = {"1w": "أسبوع", "1m": "شهر", "3m": "3 شهور", "6m": "6 شهور", "1y": "سنة"}
-    cards([(names[k], p(s["relative_strength"][k]["diff_pp"]),
-            "السهم %s · المؤشر %s" % (p(s["relative_strength"][k]["stock_pct"]),
-                                      p(s["relative_strength"][k]["index_pct"])))
-           for k in ("1w", "1m", "3m", "6m", "1y")])
+    rs_tv = d.get("rs_tv")
+    if (s["relative_strength"].get("1y") or {}).get("diff_pp") is None and rs_tv:
+        cap("مؤشر EGX 30 مش متاح من السيرفر ده. الأرقام دي من TradingView: عائد السعر "
+            "(مش معدّل للتوزيعات) لنفس الفترات، السهم مقابل المؤشر.")
+        cards([(names[k], p(rs_tv["values"][k]["diff_pp"]),
+                "السهم %s · المؤشر %s" % (p(rs_tv["values"][k]["stock_pct"]),
+                                          p(rs_tv["values"][k]["index_pct"])))
+               for k in ("1w", "1m", "3m", "6m", "1y")])
+    elif (s["relative_strength"].get("1y") or {}).get("diff_pp") is None:
+        cap("القوة النسبية غير متاحة هنا: محتاجة تاريخ مؤشر EGX 30، ومفيش مصدر مجاني بيرد "
+            "من السيرفر ده. على اللابتوب بتظهر عادي.")
+    if all((s["relative_strength"].get(k) or {}).get("diff_pp") is not None
+           for k in ("1w", "1m", "3m", "6m", "1y")):
+        cards([(names[k], p(s["relative_strength"][k]["diff_pp"]),
+                "السهم %s · المؤشر %s" % (p(s["relative_strength"][k]["stock_pct"]),
+                                          p(s["relative_strength"][k]["index_pct"])))
+               for k in ("1w", "1m", "3m", "6m", "1y")])
 
 # ------------------------------------------------------------------ fundamental
 with tab_fund:
