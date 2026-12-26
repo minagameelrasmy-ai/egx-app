@@ -336,6 +336,29 @@ def tradingview(symbol):
 
 TV_PERF_COLUMNS = ["Perf.W", "Perf.1M", "Perf.3M", "Perf.6M", "Perf.Y"]
 
+# TradingView's own technical rating, verified to return values for EGX symbols:
+# Recommend.All / Recommend.MA / Recommend.Other are on a -1..+1 scale, and the
+# recommendation_* fields are the analyst consensus (mark 1..5, 1 = strong buy).
+TV_RATING_COLUMNS = ["Recommend.All", "Recommend.MA", "Recommend.Other",
+                     "recommendation_mark", "recommendation_buy", "recommendation_hold",
+                     "recommendation_sell", "recommendation_total", "price_target_average"]
+
+
+def tradingview_rating(symbol):
+    body = json.dumps({"symbols": {"tickers": ["EGX:" + symbol], "query": {"types": []}},
+                       "columns": TV_RATING_COLUMNS}).encode()
+    raw = _get("https://scanner.tradingview.com/egypt/scan", data=body)
+    d = json.loads(raw.decode())
+    rows = d.get("data") or []
+    if not rows:
+        raise RuntimeError("TradingView returned no rating row for %s" % symbol)
+    out = dict(zip(TV_RATING_COLUMNS, rows[0]["d"]))
+    prov = {"source": "TradingView scanner (تقييم فني وتوصيات محللين، EGX:%s)" % symbol,
+            "url": "https://scanner.tradingview.com/egypt/scan",
+            "fetched_at": now_cairo().isoformat(),
+            "freshness": "لقطة متأخرة من TradingView، محسوبة على آخر جلسة"}
+    return out, prov
+
 
 def tradingview_perf(symbol):
     """Stock vs EGX 30 performance from the scanner, one keyless call.
@@ -791,6 +814,17 @@ def _rs_fallback(symbol, idx_bars):
         return None
 
 
+def _rating_block(symbol):
+    """TradingView's rating for this symbol, or ({}, reason) when it does not answer."""
+    try:
+        rating, prov = tradingview_rating(symbol)
+        _note("rating", "TradingView scanner", True)
+        return rating, prov
+    except Exception as e:                                # noqa: BLE001
+        _note("rating", "TradingView scanner", False, str(e))
+        return {}, {"source": "غير متاح", "note": str(e)[:300]}
+
+
 def _analyse(symbol):
     del SOURCE_LOG[:]
     symbol = symbol.strip().upper()
@@ -844,9 +878,11 @@ def _analyse(symbol):
             macro_rows, prov["macro"] = macro()
         except Exception:                                 # noqa: BLE001
             macro_rows = {}
+        rating, prov["rating"] = _rating_block(symbol)
         return {
             "symbol": symbol,
             "mode": "snapshot",
+            "rating": rating,
             "generated_at": now_cairo().isoformat(),
             "usdegp": usdegp,
             "provenance": prov,
@@ -905,9 +941,11 @@ def _analyse(symbol):
         _note("fundamentals", "TradingView scanner", False, str(e))
 
     price_close = bars[-1]["close"]
+    rating, prov["rating"] = _rating_block(symbol)
     return {
         "symbol": symbol,
         "mode": "full",
+        "rating": rating,
         "generated_at": now_cairo().isoformat(),
         "usdegp": usdegp,
         "provenance": prov,

@@ -256,6 +256,57 @@ try:
         ar_date(s["as_of"]), n(d.get("usdegp")), ar_date(pf("usdegp", "as_of") or "")))
     cap("آخر سحب للبيانات: %s بتوقيت جهازك" % dt_or_na(pf("prices")))
 
+    # ---------------------------------------------------------- TradingView rating
+    rt = d.get("rating") or {}
+
+    def tech_ar(v):
+        """TradingView's -1..+1 technical scale, in words."""
+        if v is None:
+            return "غير متاح"
+        if v >= 0.5:
+            return "شراء قوي"
+        if v >= 0.1:
+            return "شراء"
+        if v > -0.1:
+            return "محايد"
+        if v > -0.5:
+            return "بيع"
+        return "بيع قوي"
+
+    def analyst_ar(mark):
+        """TradingView's analyst mark is 1..5, 1 = strong buy."""
+        if mark is None:
+            return "غير متاح"
+        if mark <= 1.5:
+            return "شراء قوي"
+        if mark <= 2.5:
+            return "شراء"
+        if mark <= 3.5:
+            return "محايد"
+        if mark <= 4.5:
+            return "بيع"
+        return "بيع قوي"
+
+    st.markdown("### تقييم TradingView")
+    facts([["التقييم الفني اليومي", "%s (%s)" % (tech_ar(rt.get("Recommend.All")),
+                                               n(rt.get("Recommend.All")))],
+           ["المتوسطات المتحركة", "%s (%s)" % (tech_ar(rt.get("Recommend.MA")),
+                                              n(rt.get("Recommend.MA")))],
+           ["المؤشرات (RSI وستوكاستيك وغيرها)", "%s (%s)" % (tech_ar(rt.get("Recommend.Other")),
+                                                            n(rt.get("Recommend.Other")))],
+           ["توصيات المحللين", "%s (%s من 5)" % (analyst_ar(rt.get("recommendation_mark")),
+                                                n(rt.get("recommendation_mark")))],
+           ["عدد المحللين", n(rt.get("recommendation_total"), 0),
+            ("شراء %s · محايد %s · بيع %s" % (
+                n(rt.get("recommendation_buy"), 0), n(rt.get("recommendation_hold"), 0),
+                n(rt.get("recommendation_sell"), 0)))
+            if rt.get("recommendation_total") else None],
+           ["متوسط السعر المستهدف", ("%s جنيه" % n(rt.get("price_target_average")))
+            if rt.get("price_target_average") else "غير متاح"]])
+    cap("المصدر: %s · وقت الحساب: %s. ده تقييم TradingView نفسه مش تقييم مننا، ومش توصية. "
+        "المقياس الفني من -1 لـ+1: فوق 0.5 شراء قوي، من 0.1 شراء، حول الصفر محايد، تحت -0.1 بيع."
+        % (pf("rating", "source") or "غير متاح", dt_or_na(pf("rating"))))
+
     tab_swing, tab_fund = st.tabs(["سوينج", "فندامنتال"])
 
     # ------------------------------------------------------------------ swing
