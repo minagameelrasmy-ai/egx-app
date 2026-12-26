@@ -279,24 +279,41 @@ def gv(block, key):
 
 log = d.get("source_log") or []
 failed = [x for x in log if not x["ok"]]
-used_prices = (prov.get("prices") or {}).get("used") or "غير متاح"
+used_prices = ((prov.get("prices") or {}).get("used")
+               or (prov.get("prices") or {}).get("source") or "غير متاح")
+# The banner follows what the page actually holds, not what the source log says:
+# if a last bar or a snapshot close is present, the prices are here, so the page
+# must never claim that no price source answered.
+snap_now = d.get("snapshot") or {}
+no_data_at_all = (d.get("mode") == "snapshot") and not any(
+    snap_now.get(k) is not None for k in
+    ("close", "RSI", "SMA50", "SMA200", "ATR", "price_52_week_high",
+     "price_52_week_low", "average_volume_30d_calc"))
 ok_keys = {x["key"] for x in log if x["ok"]}
+has_price_data = bool(d.get("last_bar")) or bool((d.get("snapshot") or {}).get("close"))
+has_fx = bool(d.get("usdegp"))
+has_fund = bool((d.get("fundamental") or {}).get("valuation"))
+has_index = bool(s) and any(((s.get("relative_strength") or {}).get(k) or {}).get("diff_pp") is not None
+                            for k in ("1w", "1m", "3m", "6m", "1y"))
+has_snapshot = (prov.get("snapshot") or {}).get("source") not in (None, "", "غير متاح")
+
 missing_notes = []
-if "prices" in ok_keys:
-    st.success("الأسعار شغالة من %s · الدولار %s · الفندامنتال %s"
-               % (used_prices,
-                  "شغال" if "usdegp" in ok_keys else "غير متاح",
-                  "شغال" if "fundamentals" in ok_keys else "غير متاح"))
-else:
-    st.error("مفيش أي مصدر بيرد بتاريخ الأسعار من السيرفر ده.")
-if "index" not in ok_keys:
+if not no_data_at_all:
+    if has_price_data:
+        st.success("الأسعار شغالة من %s · الدولار %s · الفندامنتال %s"
+                   % (used_prices,
+                      "شغال" if has_fx else "غير متاح",
+                      "شغال" if has_fund else "غير متاح"))
+    else:
+        st.error("مفيش أي مصدر بيرد بتاريخ الأسعار من السيرفر ده.")
+if not has_index and not no_data_at_all:
     if d.get("rs_tv"):
         missing_notes.append("مؤشر EGX 30 نفسه مش متاح من السيرفر ده، فالقوة النسبية "
                              "محسوبة من TradingView على السعر غير المعدّل (مش شامل التوزيعات).")
     else:
         missing_notes.append("مؤشر EGX 30 مش متاح من السيرفر ده، فالقوة النسبية مش متاحة هنا. "
                              "على اللابتوب بتتحسب عادي.")
-if "snapshot" not in ok_keys:
+if not has_snapshot and not no_data_at_all:
     missing_notes.append("لقطة السوق الكاملة مش متاحة، فبعض خانات القطاع والتوزيعات جاية من "
                          "TradingView أو من قائمة الأسهم المرفقة.")
 if missing_notes:
@@ -310,9 +327,16 @@ with st.expander("حالة المصادر — مين رد ومين لأ"):
             "" if x["ok"] else (": " + x["detail"][:160])))
 
 if d.get("mode") == "snapshot":
-    sn = d.get("snapshot") or {}
-    st.warning("السيرفر ده مش بيوصل لتاريخ الأسعار من أي مصدر، فالمؤشرات اللي محتاجة تاريخ "
-               "(الدعم والمقاومة، القوة النسبية، حجم المركز) مش متاحة هنا. اللي تحت لقطة "
+    sn = snap_now
+    if no_data_at_all:
+        # nothing at all for this symbol: one line, not a table of empty rows
+        st.error("مفيش بيانات للسهم ده من أي مصدر دلوقتي.")
+        reason = (d.get("price_error") or "").strip()
+        cap("السبب: %s" % (reason[:220] if reason
+                          else "مصادر الأسعار ما رجّعتش تاريخ للسهم ده، وTradingView ما رجّعش لقطة له."))
+        st.stop()
+    st.warning("مفيش تاريخ أسعار للسهم ده من أي مصدر على السيرفر ده، فالمؤشرات اللي محتاجة "
+               "تاريخ (الدعم والمقاومة، القوة النسبية، حجم المركز) مش متاحة هنا. اللي تحت لقطة "
                "آخر جلسة من TradingView، متأخرة 15 دقيقة، مش محسوبة ولا مقدّرة.")
     facts([["الإغلاق (جنيه)", n(sn.get("close"))],
            ["التغير", p((sn.get("change") or 0) * 100 if isinstance(sn.get("change"), float) else None)],
