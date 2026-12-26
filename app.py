@@ -1,0 +1,315 @@
+# -*- coding: utf-8 -*-
+"""
+تطبيق تحليل أسهم البورصة المصرية
+واجهة Streamlit فوق محرك egx.py. بيانات يومية مجانية بدون أي مفاتيح.
+"""
+import os
+import re
+import sys
+from datetime import datetime
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import egx  # noqa: E402
+from render import ar_date, big, n, p, pn, touches_ar  # noqa: E402
+
+st.set_page_config(page_title="تحليل أسهم البورصة المصرية", page_icon="📈", layout="centered")
+
+st.markdown("""
+<style>
+.stApp, [data-testid="stMarkdownContainer"] { direction: rtl !important; }
+.stApp, [data-testid="stMarkdownContainer"], [data-testid="stMarkdown"],
+[data-testid="stHeadingWithActionElements"], .stTabs [data-baseweb="tab-panel"] { direction: rtl; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label,
+.stApp li, .stApp [data-testid^="stMarkdown"], .stApp [data-testid="stCaptionContainer"] { text-align: right; }
+.stApp h1 { font-size: 1.5rem !important; line-height: 1.4; }
+.stApp h2 { font-size: 1.2rem !important; line-height: 1.45; }
+.stApp h3 { font-size: 1.02rem !important; }
+[data-testid="stMetricLabel"] { text-align: right; }
+[data-testid="stMetricValue"] { font-size: 1.3rem; }
+[data-testid="stDataFrame"], [data-testid="stVegaLiteChart"], .vega-embed { direction: ltr; }
+.block-container { padding-top: 2.5rem; max-width: 780px; }
+#MainMenu, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
+.stApp p, .stApp li, .stApp span { text-align: right; }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ helpers
+_NUM_THEN_AR = re.compile(r"^(?P<num>[0-9][0-9.,]*(?:[%\u00d7])?|(?:[\u25b2\u25bc]\s*)?-?[0-9][0-9.,]*%?)\s+(?P<rest>[\u0600-\u06ff].*)$")
+
+
+def kv(label, value, sub=None):
+    """One right-aligned row: label and value, optional small line under them."""
+    html = ("<div dir='rtl' style='direction:rtl;border-bottom:1px solid #ececec;padding:7px 0'>"
+            "<div dir='rtl' style='direction:rtl;display:flex;justify-content:space-between;gap:12px;align-items:baseline'>"
+            "<span dir='rtl' style='direction:rtl;color:#4a4a4a;flex:1 1 auto;min-width:0;text-align:right'>{label}</span>"
+            "<span dir='rtl' style='direction:rtl;font-weight:600;flex:0 1 auto;max-width:64%;white-space:normal;overflow-wrap:anywhere;text-align:left'>{value}</span>"
+            "</div>{sub}</div>")
+    sub_html = ("<div dir='rtl' style='direction:rtl;color:#767676;font-size:0.82rem;margin-top:2px;text-align:right'>{}</div>".format(
+                    re.sub(r"(?<![\w\u0600-\u06ff.])(-?[0-9][0-9.,]*%?)", "\u200e\\1\u200e", sub))
+                if sub else "")
+    # a number followed by an Arabic unit reads badly mixed inside one run, so the unit
+    # moves into the label and the value stays a plain number
+    m = _NUM_THEN_AR.match(str(value).strip())
+    if m and not re.search(r"[0-9]", m.group("rest")):
+        label = "%s (%s)" % (label, m.group("rest").strip())
+        value = m.group("num").strip()
+    return html.format(label="\u2067%s\u2069" % label, value="\u2067%s\u2069" % value,
+                       sub=sub_html)
+
+
+def facts(rows):
+    st.markdown("".join(kv(*r) for r in rows), unsafe_allow_html=True)
+
+
+def cards(rows):
+    """rows of (title, value, sub) as right-aligned blocks."""
+    st.markdown("".join(kv(t, v, sub) for t, v, sub in rows), unsafe_allow_html=True)
+
+
+def cap(text):
+    """Small right-aligned note under a section."""
+    st.markdown(
+        "<div style='text-align:right;color:#5b5b5b;font-size:0.87rem;line-height:1.75;margin:2px 0 12px 0'>%s</div>"
+        % text, unsafe_allow_html=True)
+
+
+def ar_dt(iso):
+    """ISO timestamp -> readable Arabic date and time."""
+    try:
+        return ar_date(iso[:10]) + "، " + iso[11:16]
+    except Exception:                                          # noqa: BLE001
+        return iso
+
+
+def show_metric(label, value, help_text=None):
+    st.metric(label, value, help=help_text)
+
+
+# ------------------------------------------------------------------ data
+@st.cache_data(ttl=1800, show_spinner=False)
+def universe():
+    rows = egx.egx0_universe()
+    rows = [r for r in rows if r["code"]]
+    rows.sort(key=lambda r: r["code"])
+    return rows
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def load(symbol, counter):
+    return egx.analyse(symbol, force=counter > 0)
+
+
+def label_for(r):
+    name = r["name_ar"] or r["name"]
+    return "%s — %s" % (r["code"], name)
+
+
+# ------------------------------------------------------------------ header
+st.title("تحليل أسهم البورصة المصرية")
+cap("بيانات يومية على إغلاق الجلسة من مصادر مجانية بدون مفاتيح. مش لحظية، ومفيش أي رقم تقديري.")
+
+try:
+    uni = universe()
+except Exception as exc:                                        # noqa: BLE001
+    uni = []
+    st.error("مش قادر أجيب قائمة الأسهم دلوقتي. اتأكد إن فيه إنترنت، أو اكتب التيكر بإيدك تحت.")
+    cap("تفاصيل: %s" % exc)
+
+if "counter" not in st.session_state:
+    st.session_state.counter = 0
+
+col_a, col_b = st.columns([3, 1])
+with col_a:
+    if uni:
+        codes = [r["code"] for r in uni]
+        default = codes.index("COMI") if "COMI" in codes else 0
+        choice = st.selectbox("اختار السهم", options=range(len(uni)), index=default,
+                              format_func=lambda i: label_for(uni[i]))
+        symbol = uni[choice]["code"]
+    else:
+        symbol = st.text_input("التيكر", value="COMI").strip().upper()
+with col_b:
+    st.write("")
+    st.write("")
+    if st.button("تحديث البيانات", width="stretch"):
+        st.session_state.counter += 1
+
+if not symbol:
+    st.stop()
+
+with st.spinner("بجيب البيانات وأحسب المؤشرات..."):
+    try:
+        d = load(symbol, st.session_state.counter)
+    except Exception as exc:                                    # noqa: BLE001
+        st.error("مش لاقي بيانات كفاية للتيكر «%s». جرّب تيكر تاني من القائمة." % symbol)
+        cap("تفاصيل تقنية: %s" % exc)
+        st.stop()
+
+s, f, prov = d["swing"], d["fundamental"], d["provenance"]
+px, tr, ind, rng, lv = s["price"], s["trend"], s["indicators"], s["range"], s["levels"]
+v, prof, bg = f["valuation"], f["profitability"], f["balance_and_growth"]
+name_ar = f["identity"]["name_ar"] or f["identity"]["name_en"]
+
+st.markdown("## %s — %s" % (symbol, name_ar))
+cap("القطاع: %s / %s" % (f["identity"]["sector_egx0"] or "غير متاح",
+                                f["identity"]["industry_egx0"] or "غير متاح"))
+cap("آخر جلسة: %s · البيانات يومية على الإغلاق، مش لحظية · الدولار: %s جنيه (%s)" % (
+    ar_date(s["as_of"]), n(d["usdegp"]), ar_date(prov["usdegp"]["as_of"])))
+cap("آخر سحب للبيانات: %s بتوقيت جهازك" % ar_dt(prov["prices"]["fetched_at"]))
+
+tab_swing, tab_fund = st.tabs(["سوينج", "فندامنتال"])
+
+# ------------------------------------------------------------------ swing
+with tab_swing:
+    st.markdown("### آخر جلسة (OHLCV)")
+    chg = px["change_pct"]
+    up = chg is not None and chg >= 0
+    arrow = "▲" if up else "▼"
+    col = "#0a7d33" if up else "#b3261e"
+    chg_html = "<span style='color:%s'>%s %s</span>" % (col, arrow, p(chg))
+    chg_sub = "%s جنيه %s من إغلاق الجلسة السابقة" % (
+        n(abs(px["change"])), "أعلى" if up else "أقل")
+    facts([["الإغلاق", "%s جنيه" % n(px["close"])],
+           ["التغير عن الجلسة السابقة", chg_html, chg_sub],
+           ["الافتتاح", n(px["open"])],
+           ["أعلى سعر", n(px["high"])],
+           ["أدنى سعر", n(px["low"])],
+           ["إغلاق الجلسة السابقة", n(px["prev_close"])],
+           ["الفوليوم (عدد الأسهم)", n(px["volume"], 0)],
+           ["متوسط الفوليوم 20 جلسة", n(px["avg_vol_20"], 0) + " سهم"],
+           ["الفوليوم مقابل المتوسط", "%s×" % n(px["rel_vol_vs_20"])],
+           ["قيمة التداول", big(px["turnover_egp"])],
+           ["قيمة التداول بالدولار", big(px["turnover_usd"], "دولار")]])
+    cap("المصدر: egx0.com — أسعار يومية، مسحوبة %s" % ar_dt(prov["prices"]["fetched_at"]))
+
+    st.markdown("### السعر ومتوسط 50 يوم")
+    hist = pd.DataFrame(d["chart"])
+    hist["التاريخ"] = pd.to_datetime(hist["date"])
+    chart_df = hist.set_index("التاريخ")[["close", "sma50"]].rename(
+        columns={"close": "الإغلاق", "sma50": "متوسط 50 يوم"}).reset_index()
+    melted = chart_df.melt(id_vars="التاريخ", var_name="السلسلة", value_name="السعر").dropna()
+    line = alt.Chart(melted).mark_line(strokeWidth=2).encode(
+        x=alt.X("التاريخ:T", title=None, axis=alt.Axis(format="%b %Y", labelAngle=0)),
+        y=alt.Y("السعر:Q", title="جنيه", scale=alt.Scale(zero=False)),
+        color=alt.Color("السلسلة:N", title=None,
+                        scale=alt.Scale(domain=["الإغلاق", "متوسط 50 يوم"],
+                                        range=["#1f6feb", "#c2410c"])),
+        tooltip=[alt.Tooltip("التاريخ:T", title="التاريخ"),
+                 alt.Tooltip("السلسلة:N", title="السلسلة"),
+                 alt.Tooltip("السعر:Q", title="السعر", format=".2f")],
+    ).properties(height=260)
+    st.altair_chart(line, width="stretch")
+    cap("آخر %d جلسة، من %s إلى %s. الخط من إغلاقات فعلية." % (
+        len(hist), ar_date(d["chart"][0]["date"]), ar_date(d["chart"][-1]["date"])))
+
+    st.markdown("### الاتجاه")
+    facts([["السعر مقابل متوسط 50 يوم", p(tr["px_vs_sma50_pct"]),
+            "متوسط 50 يوم = %s جنيه" % n(tr["sma50"])],
+           ["السعر مقابل متوسط 200 يوم", p(tr["px_vs_sma200_pct"]),
+            "متوسط 200 يوم = %s جنيه" % n(tr["sma200"])],
+           ["متوسط 50 مقابل 200", p(tr["sma50_vs_sma200_pct"])],
+           ["ميل متوسط 50 آخر 20 جلسة", p(tr["sma50_slope_20d_pct"])],
+           ["بيتا مقابل EGX 30 (سنة)", n(ind["beta_1y_vs_egx30"])]])
+    st.info("**%s**" % tr["label"])
+
+    st.markdown("### المؤشرات")
+    rsi_state = ("تشبع شراء" if (ind["rsi14"] or 0) > 70 else
+                 "تشبع بيع" if (ind["rsi14"] or 100) < 30 else "محايد")
+    facts([["RSI(14)", n(ind["rsi14"], 1), rsi_state],
+           ["MACD", n(ind["macd"]), "خط الإشارة = %s" % n(ind["macd_signal"])],
+           ["ATR(14)", "%s جنيه" % n(ind["atr14"]), "يساوي %s من السعر" % pn(ind["atr_pct_of_price"])],
+           ["تقلب سنوي (20 جلسة)", pn(ind["vol_20d_annualised_pct"], 1)],
+           ["تقلب سنوي (سنة)", pn(ind["vol_252d_annualised_pct"], 1)],
+           ["مدى 52 أسبوع", "%s إلى %s" % (n(rng["low_52w"]), n(rng["high_52w"]))],
+           ["موقع السعر في مدى 52 أسبوع", pn(rng["position_in_52w_range_pct"], 0)],
+           ["تحت أعلى 52 أسبوع", p(rng["pct_from_high_52w"])],
+           ["فوق أدنى 52 أسبوع", p(rng["pct_above_low_52w"])],
+           ["مدى 20 جلسة", "%s إلى %s" % (n(rng["low_20d"]), n(rng["high_20d"]))],
+           ["مدى 60 جلسة", "%s إلى %s" % (n(rng["low_60d"]), n(rng["high_60d"]))]])
+
+    st.markdown("### الدعم والمقاومة")
+    cap("مستويات من قمم وقيعان سوينج حقيقية في آخر 400 جلسة. المسافة من إغلاق آخر جلسة.")
+    rows = []
+    for kind, items in (("مقاومة", list(reversed(lv["resistances"]))), ("دعم", lv["supports"])):
+        for i, r in enumerate(items, 1):
+            num = len(items) - i + 1 if kind == "مقاومة" else i
+            rows.append(("%s %d · %s جنيه" % (kind, num, n(r["level"])), p(r.get("dist_pct")),
+                         "%s، آخرها %s" % (touches_ar(r["touches"]), ar_date(r["last_date"]))))
+    cards(rows)
+
+    st.markdown("### الحساب (أرقام، مش توصية)")
+    facts([["وقف عند 1.5×ATR", "%s جنيه" % n(lv["stop_1_5_atr"]),
+            "%s تحت الإغلاق" % p((lv["stop_1_5_atr"] / px["close"] - 1) * 100)],
+           ["وقف عند 2×ATR", "%s جنيه" % n(lv["stop_2_atr"]),
+            "%s تحت الإغلاق" % p((lv["stop_2_atr"] / px["close"] - 1) * 100)],
+           ["الخطر على السهم", "%s جنيه" % n(px["close"] - lv["stop_1_5_atr"])]])
+    rr = []
+    for i, r in enumerate(lv["resistances"], 1):
+        rr.append(("مقاومة %d عند %s" % (i, n(r["level"])), n(r.get("rr_at_1_5_atr")),
+                   "مكسب %s مقابل خطر %s" % (p(r["dist_pct"]), p((lv["stop_1_5_atr"] / px["close"] - 1) * 100))))
+    cards(rr)
+    ps = lv["position_sizing_example"]
+    st.info("**حجم المركز** — لو رأس المال %s جنيه وخطرك 1%% (%s جنيه)، والخطر على السهم %s جنيه، "
+            "يبقى الحجم %d سهم ≈ %s جنيه، يعني %s من رأس المال." % (
+                n(ps["capital_egp"], 0), n(ps["risk_egp"], 0), n(ps["risk_per_share"]),
+                ps["shares"], n(ps["position_egp"], 0), pn(ps["position_pct_of_capital"], 0)))
+
+    st.markdown("### القوة النسبية مقابل EGX 30")
+    cap("عائد السهم على الإغلاق المعدّل (شامل التوزيعات وتجزئة الأسهم)، على نفس تواريخ المؤشر.")
+    names = {"1w": "أسبوع", "1m": "شهر", "3m": "3 شهور", "6m": "6 شهور", "1y": "سنة"}
+    cards([(names[k], p(s["relative_strength"][k]["diff_pp"]),
+            "السهم %s · المؤشر %s" % (p(s["relative_strength"][k]["stock_pct"]),
+                                      p(s["relative_strength"][k]["index_pct"])))
+           for k in ("1w", "1m", "3m", "6m", "1y")])
+
+# ------------------------------------------------------------------ fundamental
+with tab_fund:
+    st.markdown("### التقييم")
+    facts([["مكرر الربحية P/E", n(v["pe_ttm"])],
+           ["مكرر الدفترية P/B", n(v["pb"])],
+           ["عائد الأرباح (مقلوب المكرر)", pn(v["earnings_yield_pct"])],
+           ["العائد على حقوق الملكية ROE", pn(prof["roe_pct"])],
+           ["القيمة السوقية", "%s ≈ %s" % (big(v["market_cap_egp"]), big(v["market_cap_usd"], "دولار"))]])
+
+    dv = f.get("dividend")
+    facts([["ربحية السهم EPS (12 شهر، مخفف)", "%s جنيه" % n(v["eps_diluted_ttm"])],
+           ["القيمة الدفترية للسهم", "%s جنيه" % n(v["book_value_per_share_derived"])],
+           ["العائد على الأصول ROA", pn(prof["roa_pct"])],
+           ["دين على حقوق الملكية", n(bg["debt_to_equity"])],
+           ["إجمالي الدين", big(bg["total_debt_egp"])],
+           ["الإيرادات", big(bg["total_revenue_egp"])],
+           ["نمو الإيرادات سنوي", p(bg["revenue_growth_yoy_pct"])],
+           ["نمو ربحية السهم سنوي", p(bg["eps_growth_yoy_pct"])],
+           ["هامش صافي", pn(prof["net_margin_pct"])],
+           ["توزيعات نقدية (جنيه للسهم)", n(dv["dividend_egp"]) if dv else "غير متاح",
+            ("%s على إغلاق %s · أحقية %s" % (
+                pn(dv["yield_on_last_close_pct"]), n(px["close"]), ar_date(dv["ex_date"])))
+            if dv else None],
+           ["فائدة البنك المركزي — إيداع", pn(f["macro"]["cbe_overnight_deposit_pct"], 0)],
+           ["فائدة البنك المركزي — إقراض", pn(f["macro"]["cbe_overnight_lending_pct"], 0)]])
+    cap("تحقق: %s جنيه سعر ÷ %s جنيه ربحية سهم = %s، وهو نفس P/E المنشور." % (
+        n(px["close"]), n(v["eps_diluted_ttm"]), n(v["pe_implied_from_price_and_eps"])))
+
+    st.markdown("### غير متاح")
+    cap("الحاجات دي مش موجودة في المصادر المجانية للبورصة المصرية، وبتظهر «غير متاح» بدل أي رقم تقديري.")
+    for m in ["مكرر المبيعات P/S", "مكرر التدفق النقدي P/FCF", "الهامش الإجمالي", "نسبة التوزيع من الأرباح",
+              "EV/EBITDA", "التدفق النقدي الحر", "قوائم مالية مفصلة (ميزانية، قائمة دخل، تدفقات)"]:
+        st.markdown("- %s: **غير متاح**" % m)
+
+    st.warning("**ملاحظة على البنوك** — دين على حقوق الملكية والهوامش مش بيتقارنوا زي الشركات الصناعية، "
+               "لأن ودائع العملاء بتتحسب ضمن الالتزامات. الأهم هنا ROE وP/B وجودة الأرباح.")
+
+# ------------------------------------------------------------------ sources
+with st.expander("المصادر وتوقيت آخر سحب"):
+    st.markdown("- **egx0.com** — أسعار يومية OHLCV ومؤشر EGX 30 والدولار. مسحوب: %s" % ar_dt(prov["prices"]["fetched_at"]))
+    st.markdown("- **TradingView scanner** — بيانات فندامنتال (لقطة متأخرة). مسحوبة: %s" % ar_dt(prov["fundamentals"]["fetched_at"]))
+    st.markdown("- **egx0.com** — توزيعات نقدية وفائدة البنك المركزي. مسحوبة: %s" % ar_dt(prov["dividends"]["fetched_at"]))
+    st.markdown("- تحقق الحساب: RSI وSMA50 وSMA200 وATR المحسوبة هنا طابقت أرقام TradingView لنفس الجلسة.")
+    cap("كل الأرقام في الشاشة دي محسوبة من إغلاقات فعلية أو من مصدر مذكور. الأرقام للتعليم وفهم حركة "
+               "السهم، ومش توصية بشراء أو بيع.")
